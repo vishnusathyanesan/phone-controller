@@ -18,6 +18,8 @@ fi
 cat > "$HOME/.termux/boot/50-phonectl.sh" <<BOOT
 #!/data/data/com.termux/files/usr/bin/sh
 termux-wake-lock 2>/dev/null
+# ~/phonectl/bin may hold an su helper (root via local adb) when Termux has no su
+[ -d "$DIR/bin" ] && export PATH="$DIR/bin:\$PATH"
 cd "$DIR" && nohup python phonectl.py >> "$DIR/log.txt" 2>&1 &
 BOOT
 chmod 700 "$HOME/.termux/boot/50-phonectl.sh"
