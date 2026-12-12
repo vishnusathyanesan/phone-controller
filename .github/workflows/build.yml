@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test server agent
+        run: cd agent && python3 -m unittest -v test_phonectl
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests and APK
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/phone-controller.apk
+          cp agent/phonectl.py agent/install.sh agent/config.example.json out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-controller-build-${{ github.run_number }}
+          path: out/
+
+      - name: Publish release build-${{ github.run_number }}
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" out/* \
+            --title "Build ${{ github.run_number }}" \
+            --notes "Automatic build from ${GITHUB_SHA::7}. The app and the server agent update themselves from this release."

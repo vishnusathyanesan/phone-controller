@@ -1,0 +1,30 @@
+{
+  "port": 8091,
+  "token": "__TOKEN__",
+  "dns": {
+    "format": "hosts",
+    "output": "out/parental.hosts",
+    "reload_cmd": "",
+    "reload_root": true
+  },
+  "services": {
+    "sshd": {"label": "SSH", "status_cmd": "pgrep -x sshd", "start_cmd": "sshd", "stop_cmd": "pkill -x sshd", "root": false, "protected": true}
+  },
+  "actions": {
+    "speak": {"label": "Speak text", "group": "Sound", "cmd": "termux-tts-speak {text}", "params": ["text"], "root": false},
+    "volume": {"label": "Media volume (0-15)", "group": "Sound", "cmd": "cmd media_session volume --stream 3 --set {level}", "params": ["level"], "root": true},
+    "ring": {"label": "Ring the phone", "group": "Sound", "cmd": "cmd media_session volume --stream 3 --set 12; termux-tts-speak 'I am here'", "params": [], "root": true},
+    "charge_on": {"label": "Charging on", "group": "Battery", "cmd": "echo 1 > /sys/class/power_supply/battery/charging_enabled", "params": [], "root": true},
+    "charge_off": {"label": "Charging off", "group": "Battery", "cmd": "echo 0 > /sys/class/power_supply/battery/charging_enabled", "params": [], "root": true}
+  },
+  "camera": {
+    "front_cmd": "termux-camera-photo -c 1 {out}",
+    "back_cmd": "termux-camera-photo -c 0 {out}",
+    "root": false
+  },
+  "allow_shell": true,
+  "list_update_days": 7,
+  "auto_update": true,
+  "update_repo": "vishnusathyanesan/phone-controller",
+  "update_hours": 6
+}
