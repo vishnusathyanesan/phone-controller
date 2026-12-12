@@ -33,4 +33,9 @@ class LogicTest {
         assertEquals("1d 2h 3m", formatUptime(86400 + 7200 + 180))
         assertEquals("5m", formatUptime(300))
     }
+
+    @Test fun macs() {
+        assertEquals("aa:bb:cc:dd:ee:0f", normalizeMac(" AA-BB-cc-DD-ee-0F "))
+        assertNull(normalizeMac("aa:bb:cc"))
+    }
 }

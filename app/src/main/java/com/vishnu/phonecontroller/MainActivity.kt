@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ private data class Tab(val label: String, val icon: ImageVector)
 private val tabs = listOf(
     Tab("Home", Icons.Filled.Home),
     Tab("Parental", Icons.Filled.Lock),
+    Tab("Router", Icons.Filled.Share),
     Tab("Controls", Icons.Filled.Build),
     Tab("Settings", Icons.Filled.Settings),
 )
@@ -79,7 +81,7 @@ fun App() {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
     val api = remember { Api(prefs) }
-    var tab by rememberSaveable { mutableIntStateOf(if (prefs.configured) 0 else 3) }
+    var tab by rememberSaveable { mutableIntStateOf(if (prefs.configured) 0 else 4) }
     LaunchedEffect(Unit) { runCatching { Updater.checkAndInstall(context) } }
     Scaffold(
         bottomBar = {
@@ -99,7 +101,8 @@ fun App() {
             when (tab) {
                 0 -> HomeScreen(api, prefs)
                 1 -> ParentalScreen(api, prefs)
-                2 -> ControlsScreen(api, prefs)
+                2 -> RouterScreen(api, prefs)
+                3 -> ControlsScreen(api, prefs)
                 else -> SettingsScreen(api, prefs)
             }
         }
